@@ -1,0 +1,304 @@
+### 计件工资模块接口测试脚本
+### 使用说明：
+### 1. 在 IntelliJ IDEA 或 VS Code 中安装 REST Client 插件
+### 2. 配置 baseUrl 变量（根据实际环境修改）
+### 3. 配置 token（登录后获取）
+### 4. 逐个执行测试用例
+
+@baseUrl = http://localhost:8080
+@token = your_token_here
+
+### ============================================
+### 1. 获取验证码
+### ============================================
+GET {{baseUrl}}/captchaImage
+Content-Type: application/json
+
+### 响应示例：
+### {
+###   "code": 200,
+###   "msg": "操作成功",
+###   "uuid": "xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx",
+###   "img": "data:image/jpeg;base64,/9j/4AAQSkZJRg..."
+### }
+### 
+### 注意：
+### 1. 如果 captchaOnOff 为 false，说明验证码已关闭，可以直接登录
+### 2. 如果 captchaOnOff 为 true，需要：
+###    - 复制 uuid 值
+###    - 查看 img 中的 base64 图片（可以在浏览器中打开 data:image/jpeg;base64,...）
+###    - 识别验证码内容
+
+### ============================================
+### 2. 登录获取 Token
+### ============================================
+### 步骤：
+### 1. 先执行上面的获取验证码请求
+### 2. 从响应中获取 uuid 和识别验证码
+### 3. 修改下面的 code 和 uuid 值
+### 4. 执行登录请求
+
+POST {{baseUrl}}/login
+Content-Type: application/json
+
+{
+  "username": "admin",
+  "password": "admin123",
+  "code": "请输入验证码",
+  "uuid": "请输入uuid"
+}
+
+### 如果验证码已关闭，可以使用：
+# POST {{baseUrl}}/login
+# Content-Type: application/json
+# 
+# {
+#   "username": "admin",
+#   "password": "admin123",
+#   "code": "",
+#   "uuid": ""
+# }
+
+### ============================================
+### 2. 计价规则 - 查询列表
+### ============================================
+GET {{baseUrl}}/mes/pay/rule/list
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+### 按产品编码查询
+GET {{baseUrl}}/mes/pay/rule/list?itemCode=ITEM001
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+### 按工序编码查询
+GET {{baseUrl}}/mes/pay/rule/list?processCode=PROC001
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+### ============================================
+### 3. 计价规则 - 新增规则
+### ============================================
+
+### 测试1：按合格数计价
+POST {{baseUrl}}/mes/pay/rule
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "itemId": 1001,
+  "itemCode": "ITEM001",
+  "processId": 2001,
+  "processCode": "PROC001",
+  "pricingMethod": "QUALIFIED",
+  "price": 10.00,
+  "ngDeductionRatio": 1.0000,
+  "effectiveFrom": "2025-01-01T00:00:00",
+  "priority": 10,
+  "status": "0",
+  "remark": "测试规则：按合格数计价"
+}
+
+### 测试2：按总报工数计价
+POST {{baseUrl}}/mes/pay/rule
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "itemId": 1001,
+  "itemCode": "ITEM001",
+  "processId": 2002,
+  "processCode": "PROC002",
+  "pricingMethod": "TOTAL",
+  "price": 8.00,
+  "ngDeductionRatio": 1.0000,
+  "effectiveFrom": "2025-01-01T00:00:00",
+  "priority": 10,
+  "status": "0",
+  "remark": "测试规则：按总报工数计价"
+}
+
+### 测试3：按合格扣不良计价
+POST {{baseUrl}}/mes/pay/rule
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "itemId": 1002,
+  "itemCode": "ITEM002",
+  "processId": 2001,
+  "processCode": "PROC001",
+  "pricingMethod": "QUALIFIED_MINUS_NG",
+  "price": 12.00,
+  "ngDeductionRatio": 0.8000,
+  "effectiveFrom": "2025-01-01T00:00:00",
+  "priority": 10,
+  "status": "0",
+  "remark": "测试规则：按合格扣不良计价，不良扣80%"
+}
+
+### 测试4：带生效期限的规则
+POST {{baseUrl}}/mes/pay/rule
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "itemId": 1003,
+  "itemCode": "ITEM003",
+  "processId": 2003,
+  "processCode": "PROC003",
+  "pricingMethod": "QUALIFIED",
+  "price": 15.00,
+  "ngDeductionRatio": 1.0000,
+  "effectiveFrom": "2025-01-01T00:00:00",
+  "effectiveTo": "2025-12-31T23:59:59",
+  "priority": 10,
+  "status": "0",
+  "remark": "测试规则：有效期至2025年底"
+}
+
+### 测试5：高优先级规则
+POST {{baseUrl}}/mes/pay/rule
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "itemId": 1001,
+  "itemCode": "ITEM001",
+  "processId": 2001,
+  "processCode": "PROC001",
+  "pricingMethod": "QUALIFIED",
+  "price": 12.00,
+  "ngDeductionRatio": 1.0000,
+  "effectiveFrom": "2025-06-01 00:00:00",
+  "priority": 20,
+  "status": "0",
+  "remark": "测试规则：高优先级规则，优先级20"
+}
+
+### ============================================
+### 4. 计价规则 - 查询详情
+### ============================================
+GET {{baseUrl}}/mes/pay/rule/1
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+### ============================================
+### 5. 计价规则 - 更新规则
+### ============================================
+PUT {{baseUrl}}/mes/pay/rule
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "id": 1,
+  "itemId": 1001,
+  "itemCode": "ITEM001",
+  "processId": 2001,
+  "processCode": "PROC001",
+  "pricingMethod": "QUALIFIED",
+  "price": 11.00,
+  "ngDeductionRatio": 1.0000,
+  "effectiveFrom": "2025-01-01T00:00:00",
+  "priority": 10,
+  "status": "0",
+  "remark": "更新后的测试规则"
+}
+
+### ============================================
+### 6. 计价规则 - 删除规则
+### ============================================
+DELETE {{baseUrl}}/mes/pay/rule/1
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+### ============================================
+### 7. 计件明细 - 查询列表
+### ============================================
+GET {{baseUrl}}/mes/pay/record/list
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+### 按用户名查询
+GET {{baseUrl}}/mes/pay/record/list?userName=worker001
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+### 按状态查询
+GET {{baseUrl}}/mes/pay/record/list?status=UNSETTLED
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+### ============================================
+### 8. 结算单 - 查询列表
+### ============================================
+GET {{baseUrl}}/mes/pay/settlement/list
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+### ============================================
+### 9. 结算单 - 生成结算单
+### ============================================
+POST {{baseUrl}}/mes/pay/settlement/generate
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "from": "2025-01-01 00:00:00",
+  "to": "2025-12-31 23:59:59",
+  "userNames": ["worker001", "worker002"]
+}
+
+### ============================================
+### 10. 结算单 - 确认结算单
+### ============================================
+PUT {{baseUrl}}/mes/pay/settlement/confirm/1
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+### ============================================
+### 11. 结算单 - 作废结算单
+### ============================================
+PUT {{baseUrl}}/mes/pay/settlement/void/1
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+### ============================================
+### 错误测试用例
+### ============================================
+
+### 错误1：缺少必填字段（产品编码）
+POST {{baseUrl}}/mes/pay/rule
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "processCode": "PROC001",
+  "pricingMethod": "QUALIFIED",
+  "price": 10.00
+}
+
+### 错误2：单价为0
+POST {{baseUrl}}/mes/pay/rule
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "itemCode": "ITEM001",
+  "processCode": "PROC001",
+  "pricingMethod": "QUALIFIED",
+  "price": 0
+}
+
+### 错误3：单价为负数
+POST {{baseUrl}}/mes/pay/rule
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "itemCode": "ITEM001",
+  "processCode": "PROC001",
+  "pricingMethod": "QUALIFIED",
+  "price": -10.00
+}
+

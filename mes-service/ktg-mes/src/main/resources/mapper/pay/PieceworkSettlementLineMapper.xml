@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ktg.mes.pay.mapper.PieceworkSettlementLineMapper">
+
+    <resultMap id="PieceworkSettlementLineResult" type="com.ktg.mes.pay.domain.PieceworkSettlementLine">
+        <id property="id" column="id"/>
+        <result property="settlementId" column="settlement_id"/>
+        <result property="recordId" column="record_id"/>
+        <result property="qtyPriced" column="qty_priced"/>
+        <result property="unitPrice" column="unit_price"/>
+        <result property="amount" column="amount"/>
+        <result property="feedbackId" column="feedback_id"/>
+        <result property="workorderId" column="workorder_id"/>
+        <result property="processCode" column="process_code"/>
+    </resultMap>
+
+    <insert id="batchInsert" parameterType="java.util.List">
+        insert into piecework_settlement_line(settlement_id,record_id,qty_priced,unit_price,amount,feedback_id,workorder_id,process_code)
+        values
+        <foreach collection="lines" item="item" separator=",">
+            (#{item.settlementId},#{item.recordId},#{item.qtyPriced},#{item.unitPrice},#{item.amount},
+             #{item.feedbackId},#{item.workorderId},#{item.processCode})
+        </foreach>
+    </insert>
+
+    <select id="selectBySettlementId" resultMap="PieceworkSettlementLineResult">
+        select id,settlement_id,record_id,qty_priced,unit_price,amount,feedback_id,workorder_id,process_code
+        from piecework_settlement_line where settlement_id = #{settlementId}
+    </select>
+
+    <delete id="deleteBySettlementId">
+        delete from piecework_settlement_line where settlement_id = #{settlementId}
+    </delete>
+</mapper>
+

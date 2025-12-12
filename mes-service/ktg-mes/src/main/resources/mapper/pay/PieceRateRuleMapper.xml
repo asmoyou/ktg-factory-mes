@@ -1,0 +1,92 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ktg.mes.pay.mapper.PieceRateRuleMapper">
+
+    <resultMap id="PieceRateRuleResult" type="com.ktg.mes.pay.domain.PieceRateRule">
+        <id property="id" column="rule_id"/>
+        <result property="itemId" column="item_id"/>
+        <result property="itemCode" column="item_code"/>
+        <result property="itemName" column="item_name"/>
+        <result property="processId" column="process_id"/>
+        <result property="processCode" column="process_code"/>
+        <result property="processName" column="process_name"/>
+        <result property="pricingMethod" column="pricing_method"/>
+        <result property="price" column="unit_price"/>
+        <result property="ngDeductionRatio" column="ng_deduction_ratio"/>
+        <result property="effectiveFrom" column="effective_from"/>
+        <result property="effectiveTo" column="effective_to"/>
+        <result property="priority" column="priority"/>
+        <result property="status" column="status"/>
+        <result property="remark" column="remark"/>
+        <result property="createBy" column="create_by"/>
+        <result property="createTime" column="create_time"/>
+        <result property="updateBy" column="update_by"/>
+        <result property="updateTime" column="update_time"/>
+    </resultMap>
+
+    <sql id="baseColumns">
+        rule_id,item_id,item_code,item_name,process_id,process_code,process_name,pricing_method,unit_price,ng_deduction_ratio,
+        effective_from,effective_to,priority,status,remark,create_by,create_time,update_by,update_time
+    </sql>
+
+    <select id="selectById" resultMap="PieceRateRuleResult">
+        select <include refid="baseColumns"/> from piece_rate_rule where rule_id = #{id}
+    </select>
+
+    <select id="selectList" resultMap="PieceRateRuleResult" parameterType="com.ktg.mes.pay.domain.PieceRateRule">
+        select <include refid="baseColumns"/> from piece_rate_rule
+        <where>
+            <if test="itemCode != null and itemCode != ''">and item_code = #{itemCode}</if>
+            <if test="processCode != null and processCode != ''">and process_code = #{processCode}</if>
+            <if test="pricingMethod != null and pricingMethod != ''">and pricing_method = #{pricingMethod}</if>
+            <if test="status != null">and status = #{status}</if>
+        </where>
+        order by priority desc, create_time desc
+    </select>
+
+    <insert id="insert" parameterType="com.ktg.mes.pay.domain.PieceRateRule" useGeneratedKeys="true" keyProperty="id" keyColumn="rule_id">
+        insert into piece_rate_rule(item_id,item_code,process_id,process_code,pricing_method,unit_price,
+        ng_deduction_ratio,effective_from,effective_to,priority,status,remark,create_by,create_time,update_by,update_time)
+        values(#{itemId},#{itemCode},#{processId},#{processCode},#{pricingMethod},#{price},
+        #{ngDeductionRatio},#{effectiveFrom},#{effectiveTo},#{priority},#{status},#{remark},
+        #{createBy},#{createTime},#{updateBy},#{updateTime})
+    </insert>
+
+    <update id="update" parameterType="com.ktg.mes.pay.domain.PieceRateRule">
+        update piece_rate_rule
+        set item_id=#{itemId},
+            item_code=#{itemCode},
+            process_id=#{processId},
+            process_code=#{processCode},
+            pricing_method=#{pricingMethod},
+            unit_price=#{price},
+            ng_deduction_ratio=#{ngDeductionRatio},
+            effective_from=#{effectiveFrom},
+            effective_to=#{effectiveTo},
+            priority=#{priority},
+            status=#{status},
+            remark=#{remark},
+            update_by=#{updateBy},
+            update_time=#{updateTime}
+        where rule_id=#{id}
+    </update>
+
+    <delete id="deleteByIds">
+        delete from piece_rate_rule where rule_id in
+        <foreach collection="array" item="id" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </delete>
+
+    <select id="matchRules" resultMap="PieceRateRuleResult">
+        select <include refid="baseColumns"/> from piece_rate_rule
+        where item_code = #{itemCode}
+          and process_code = #{processCode}
+          and status = '0'
+          and (effective_from is null or effective_from &lt;= #{now})
+          and (effective_to is null or effective_to &gt;= #{now})
+        order by priority desc, create_time desc
+    </select>
+
+</mapper>
+

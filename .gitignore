@@ -1,18 +1,17 @@
 # 忽略子目录的.git文件夹（保留它们作为嵌套仓库）
 # 注意：我们不忽略子目录的.git，这样它们可以保持独立
 
-# 数据库文件
+# 容器存储文件（完全忽略）
 mysql/
+minio/
+redis/
+
+# 允许备份的SQL文件（在根目录）
+!j2eedb_full_20251211_161106.sql
 *.sql
 *.ibd
 *.sdi
 *.sock
-
-# MinIO数据
-minio/data/
-
-# Redis数据
-redis/data/
 
 # 构建产物
 **/target/
