@@ -1,0 +1,43 @@
+# 忽略子目录的.git文件夹（保留它们作为嵌套仓库）
+# 注意：我们不忽略子目录的.git，这样它们可以保持独立
+
+# 数据库文件
+mysql/
+*.sql
+*.ibd
+*.sdi
+*.sock
+
+# MinIO数据
+minio/data/
+
+# Redis数据
+redis/data/
+
+# 构建产物
+**/target/
+**/node_modules/
+**/dist/
+**/build/
+
+# IDE文件
+.idea/
+.vscode/
+*.iml
+*.swp
+*.swo
+
+# 日志文件
+*.log
+logs/
+
+# 临时文件
+*.tmp
+*.temp
+.DS_Store
+Thumbs.db
+
+# 环境变量文件
+.env
+.env.local
+.env.*.local
